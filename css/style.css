@@ -98,7 +98,7 @@ button { font-family: inherit; color: inherit; cursor: pointer; }
 .song .t { font-size: 22px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .song .a { font-size: 16px; opacity: 0.7; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .song .st { font-size: 18px; color: #ffd23a; letter-spacing: 2px; white-space: nowrap; }
-.song .dl { font-size: 18px; opacity: 0.8; width: 26px; text-align: center; }
+.song .dl { font-size: 16px; font-weight: 700; opacity: 0.85; width: 46px; text-align: center; font-variant-numeric: tabular-nums; }
 
 #song-detail { flex: 1; min-width: 300px; max-width: 460px; background: var(--panel); border: 2px solid var(--line); border-radius: 20px;
   padding: 20px; display: flex; flex-direction: column; gap: 10px; overflow-y: auto; }

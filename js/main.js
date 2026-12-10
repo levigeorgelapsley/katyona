@@ -1,5 +1,5 @@
 import { t, setLang, getLang } from './i18n.js';
-import { Player, getSong, isCached, clearCache, unlockAudio, audioKey } from './audio.js';
+import { Player, getSong, isCached, clearCache, unlockAudio, audioKey, canDownload } from './audio.js';
 import { Game } from './game.js';
 
 const $ = (s) => document.querySelector(s);
@@ -92,6 +92,7 @@ function renderSelect() {
   for (const s of index) {
     const li = document.createElement('li');
     li.className = 'song' + (s.id === settings.song ? ' sel' : '');
+    li.dataset.id = s.id;
     const a = document.createElement('div'); a.className = 'mini-art'; art(a, s.id);
     const txt = document.createElement('div'); txt.className = 'txt';
     const tt = document.createElement('div'); tt.className = 't'; tt.textContent = s.title;
@@ -100,7 +101,8 @@ function renderSelect() {
     const st = document.createElement('div'); st.className = 'st';
     const b = bests[s.id] && bests[s.id][settings.diff];
     st.textContent = b ? starStr(b.stars) : '';
-    const dl = document.createElement('div'); dl.className = 'dl'; dl.textContent = cached[s.id] ? '✓' : '☁';
+    const dl = document.createElement('div'); dl.className = 'dl';
+    dl.textContent = dlLabel(s.id);
     li.append(a, txt, st, dl);
     li.addEventListener('click', () => { settings.song = s.id; saveSettings(); renderSelect(); });
     ul.appendChild(li);
@@ -141,8 +143,69 @@ function renderDetail() {
     const sp = document.createElement('span'); sp.className = 's'; sp.textContent = starStr(best.stars);
     bd.append(sp);
   } else bd.textContent = t('noBest');
-  $('#d-error').textContent = '';
-  setRock(cached[s.id] ? t('rock') : t('download'));
+  $('#d-error').textContent = dlFailed[s.id] ? (dlFailed[s.id] === 'nolink' ? t('noLink') : t('netError')) : '';
+  if (cached[s.id]) setRock(t('rock'));
+  else if (dlProgress[s.id] != null) setRock(t('downloading'), dlProgress[s.id]);
+  else setRock(t('download'));
+}
+
+// ---------- downloads: all songs in the background, one at a time; the button is the retry ----------
+const dlProgress = {};   // id -> 0..1 while downloading
+const dlFailed = {};     // id -> 'net' | 'nolink' after a failed try
+const inflight = {};     // id -> promise
+function dlLabel(id) {
+  if (cached[id]) return '✓';
+  if (dlProgress[id] != null) return `${Math.round(dlProgress[id] * 100)}%`;
+  return dlFailed[id] ? '⚠' : '☁';
+}
+function showDl(id) {
+  const el = document.querySelector(`.song[data-id="${id}"] .dl`);
+  if (el) el.textContent = dlLabel(id);
+  if (id === settings.song && current === 'select') {
+    if (cached[id]) setRock(t('rock'));
+    else if (dlProgress[id] != null) setRock(t('downloading'), dlProgress[id]);
+  }
+}
+function download(id) {
+  if (cached[id]) return Promise.resolve(true);
+  if (inflight[id]) return inflight[id];
+  delete dlFailed[id];
+  dlProgress[id] = 0;
+  showDl(id);
+  let last = 0;
+  inflight[id] = getSong(id, (p) => {
+    dlProgress[id] = p;
+    const now = performance.now();
+    if (now - last > 120 || p === 1) { last = now; showDl(id); }
+  }).then(async () => {
+    cached[id] = await isCached(id);
+    if (!cached[id]) throw Object.assign(new Error('storage'), { code: 'net' });
+    return true;
+  }).catch((e) => {
+    dlFailed[id] = e.code === 'nolink' ? 'nolink' : 'net';
+    return false;
+  }).finally(() => {
+    delete dlProgress[id];
+    delete inflight[id];
+    showDl(id);
+    if (current === 'select' && id === settings.song) renderDetail();
+    if (current === 'settings') renderSettings();
+  });
+  return inflight[id];
+}
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+async function autoDownload() {
+  if (!canDownload()) return;
+  const order = [settings.song, ...index.map((s) => s.id).filter((id) => id !== settings.song)];
+  for (const id of order) {
+    if (cached[id]) continue;
+    while (current === 'play') await sleep(1000);   // don't compete with a song being played
+    const ok = await download(id);
+    if (!ok && dlFailed[id] === 'net') {
+      // server unreachable: stop here, try again next time the game opens or on the button
+      break;
+    }
+  }
 }
 
 function setRock(label, prog) {
@@ -157,21 +220,10 @@ $('#btn-rock').addEventListener('click', async () => {
   if (!s) return;
   player.prime();   // inside the tap, for iOS
   if (!cached[s.id]) {
-    busy = true;
-    $('#btn-rock').disabled = true;
-    try {
-      setRock(t('downloading'), 0);
-      await getSong(s.id, (p) => setRock(t('downloading'), p));
-      cached[s.id] = await isCached(s.id);
-      renderSelect();
-      toast('✓ ' + s.title);
-    } catch (e) {
-      $('#d-error').textContent = e.code === 'nolink' ? t('noLink') : t('netError');
-      setRock(t('download'));
-    } finally {
-      busy = false;
-      $('#btn-rock').disabled = false;
-    }
+    if (inflight[s.id]) return;          // already coming: the bar on the button shows it
+    $('#d-error').textContent = '';
+    const ok = await download(s.id);
+    if (ok) { toast('✓ ' + s.title); autoDownload(); }
     return;
   }
   startGame(s.id);
@@ -368,4 +420,4 @@ $('#btn-calib-use').addEventListener('click', () => {
 // ---------- boot ----------
 setLang(settings.lang);
 applyLang(settings.lang);
-loadIndex().then(() => { if (current === 'select') renderSelect(); }).catch(() => toast('charts?'));
+loadIndex().then(() => { if (current === 'select') renderSelect(); autoDownload(); }).catch(() => toast('charts?'));

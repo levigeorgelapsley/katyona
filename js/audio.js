@@ -21,6 +21,9 @@ function sources(id) {
   return list;
 }
 
+/** True if there's somewhere to download songs from (a copy next to the game, or the key). */
+export function canDownload() { return sources('x').length > 0; }
+
 export async function isCached(id) {
   if (!('caches' in window)) return false;
   const c = await caches.open(CACHE);
