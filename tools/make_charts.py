@@ -36,12 +36,20 @@ SONGS = [
 ]
 
 DIFFS = {
-    #          lanes subdivisions(of 4 per beat)  min gap s  notes/s  chord rate  sustain gap (beats)
-    'easy':   dict(lanes=3, subs=(0,), gap=0.42, nps=1.0, chords=0.0, triple=0.0, hold=1.5),
-    'medium': dict(lanes=4, subs=(0, 2), gap=0.24, nps=1.9, chords=0.04, triple=0.0, hold=1.5),
-    'hard':   dict(lanes=5, subs=(0, 1, 2, 3), gap=0.15, nps=3.0, chords=0.10, triple=0.0, hold=1.0),
-    'expert': dict(lanes=5, subs=(0, 1, 2, 3), gap=0.105, nps=4.4, chords=0.17, triple=0.03, hold=1.0),
+    # lanes, allowed 16th positions, min gap (s), notes/s, chord rates, sustains: min gap to the next
+    # note (beats), max share of notes that are holds; max_run = most notes in a row on one lane;
+    # jump_gap = beats needed before a 2-lane jump is allowed (None = never); hold_over = a hold may
+    # continue while notes come in other lanes (else it must end before the next note)
+    'easy':   dict(lanes=3, subs=(0,), gap=0.42, nps=1.0, chords=0.0, triple=0.0,
+                   hold=2.0, hold_max=0.18, max_run=2, jump_gap=None, hold_over=False),
+    'medium': dict(lanes=4, subs=(0, 2), gap=0.24, nps=1.9, chords=0.04, triple=0.0,
+                   hold=2.0, hold_max=0.12, max_run=3, jump_gap=1.5, hold_over=True),
+    'hard':   dict(lanes=5, subs=(0, 1, 2, 3), gap=0.15, nps=3.0, chords=0.10, triple=0.0,
+                   hold=2.0, hold_max=0.12, max_run=3, jump_gap=0.5, hold_over=True),
+    'expert': dict(lanes=5, subs=(0, 1, 2, 3), gap=0.105, nps=4.4, chords=0.17, triple=0.03,
+                   hold=2.0, hold_max=0.08, max_run=3, jump_gap=0.5, hold_over=True),
 }
+MIN_HOLD_BEATS = 1.0     # shorter sustains are fiddly: make them plain taps
 SUB_WEIGHT = {0: 1.0, 2: 0.78, 1: 0.5, 3: 0.55}
 
 
@@ -257,7 +265,7 @@ def choose(cands, cfg, active_s, beat_s):
     return np.where(taken)[0]
 
 
-def lanes_for(sel, cands, F, N, beat_s, rng):
+def lanes_for(sel, cands, F, N, beat_s, rng, cfg):
     t = cands['t'][sel]
     fr = cands['f'][sel]
     ch = F['chroma']
@@ -270,28 +278,30 @@ def lanes_for(sel, cands, F, N, beat_s, rng):
     cpct = np.clip((cent - lo) / (hi - lo + 1e-9), 0, 1)
     lanes = np.zeros(len(sel), int)
     lane = N // 2
-    run = 0
+    run = 0                        # notes in a row on the current lane, minus one
     for k in range(len(sel)):
         gap = t[k] - t[k - 1] if k else 99
         if k == 0 or gap > 2.5 * beat_s:
             lane = int(round(cpct[k] * (N - 1)))
+            if k and lane == lanes[k - 1] and run + 1 >= cfg['max_run']:
+                lane = lane + 1 if lane < N - 1 else lane - 1
+            run = run + 1 if k and lane == lanes[k - 1] else 0
         else:
             d = (pcs[k] - pcs[k - 1] + 6) % 12 - 6
             step = 0 if d == 0 else int(np.sign(d)) * (1 if abs(d) <= 2 else 2)
-            if N == 3:
-                step = int(np.sign(step))
-            if step == 0:
-                run += 1
-                if run >= 3 and gap < 0.5:   # break up long same-lane streams
-                    step = 1 if lane < N - 1 and (rng.random() < 0.5 or lane == 0) else -1
-                    run = 0
-            else:
-                run = 0
+            jg = cfg['jump_gap']
+            if abs(step) == 2 and (jg is None or gap < jg * beat_s):
+                step = int(np.sign(step))            # no 2-lane jumps on quick notes
+            prev = lane
             lane += step
-            if lane < 0:
-                lane = min(N - 1, -lane)
+            if lane < 0:                             # past an edge: stop at the edge, or step back in
+                lane = 0 if prev != 0 else 1
             if lane > N - 1:
-                lane = max(0, 2 * (N - 1) - lane)
+                lane = N - 1 if prev != N - 1 else N - 2
+            if lane == prev and run + 1 >= cfg['max_run']:
+                # break up same-lane streams: move one lane, picking a side at random where there's room
+                lane = prev + 1 if prev == 0 or (prev < N - 1 and rng.random() < 0.5) else prev - 1
+            run = run + 1 if lane == prev else 0
         lanes[k] = lane
     return lanes
 
@@ -340,12 +350,14 @@ def build(song_id, title, artist):
         sel = choose(cands, cfg, active_s, beat_s)
         sel = sel[cands['t'][sel] > 1.2]          # leave a moment before the first note
         N = cfg['lanes']
-        lanes = lanes_for(sel, cands, F, N, beat_s, rng)
+        lanes = lanes_for(sel, cands, F, N, beat_s, rng, cfg)
         t = cands['t'][sel]
         notes = []
         lowv = cands['low'][sel]
         thr_ch = np.quantile(lowv, 1 - cfg['chords']) if cfg['chords'] > 0 else np.inf
         thr_tr = np.quantile(lowv, 1 - cfg['triple']) if cfg['triple'] > 0 else np.inf
+        # chords first: the lanes each note occupies
+        groups = []
         for k in range(len(sel)):
             group = [int(lanes[k])]
             on_beat = cands['sub'][sel[k]] in (0, 2)
@@ -356,25 +368,46 @@ def build(song_id, title, artist):
                 group.append(other)
                 if N == 5 and lowv[k] >= thr_tr and cands['down'][sel[k]]:
                     group = [0, 2, 4] if group[0] % 2 == 0 else [1, 3, 4]
-            # sustain if the sound holds until the next note
-            ln = 0.0
+            groups.append(sorted(set(group)))
+        # sustains where the sound holds; then keep only the strongest few
+        hold_len = np.zeros(len(sel))
+        hold_str = np.zeros(len(sel))
+        for k in range(len(sel)):
             nxt = t[k + 1] if k + 1 < len(t) else t[k] + 4 * beat_s
+            if cfg['hold_over']:
+                # until the next note in any of this note's lanes, or the next chord; at most 4.5 beats
+                mine = set(groups[k])
+                j = k + 1
+                while j < len(t) and len(groups[j]) == 1 and not (mine & set(groups[j])):
+                    j += 1
+                nxt = min(t[j] if j < len(t) else t[k] + 4 * beat_s, t[k] + 4.5 * beat_s)
             g = nxt - t[k]
-            if g >= cfg['hold'] * beat_s:
-                f0 = int(cands['f'][sel[k]])
-                f1 = int(f0 + g * FPS * 0.25)
-                f2 = int(f0 + g * FPS * 0.75)
-                r0 = F['rms'][f0:f0 + 4].mean() + 1e-9
-                rm = F['rms'][f1:f2 + 1].mean() if f2 > f1 else 0
-                pc = int(np.argmax(F['chroma'][f0:f0 + 5].mean(0)))
-                c0 = F['chroma'][f0:f0 + 5, pc].mean() / (F['chroma'][f0:f0 + 5].sum(1).mean() + 1e-9)
-                cm = (F['chroma'][f1:f2 + 1, pc] / (F['chroma'][f1:f2 + 1].sum(1) + 1e-9)).mean() if f2 > f1 else 0
-                if rm / r0 > 0.55 and cm > 0.6 * c0:
-                    ln = min(g - 0.5 * beat_s, 8 * beat_s)
-                    if ln < 0.45 * beat_s:
-                        ln = 0.0
-            for ln_ in sorted(set(group)):
-                notes.append([round(t[k] * 1000), ln_, round(ln * 1000), 0])
+            if g < cfg['hold'] * beat_s:
+                continue
+            f0 = int(cands['f'][sel[k]])
+            f1 = int(f0 + g * FPS * 0.25)
+            f2 = int(f0 + g * FPS * 0.75)
+            if f2 <= f1:
+                continue
+            r0 = F['rms'][f0:f0 + 4].mean() + 1e-9
+            rm = F['rms'][f1:f2 + 1].mean()
+            pc = int(np.argmax(F['chroma'][f0:f0 + 5].mean(0)))
+            c0 = F['chroma'][f0:f0 + 5, pc].mean() / (F['chroma'][f0:f0 + 5].sum(1).mean() + 1e-9)
+            cm = (F['chroma'][f1:f2 + 1, pc] / (F['chroma'][f1:f2 + 1].sum(1) + 1e-9)).mean()
+            if rm / r0 > 0.55 and cm > 0.6 * c0:
+                ln = min(g - 0.5 * beat_s, 8 * beat_s)
+                if ln >= MIN_HOLD_BEATS * beat_s:
+                    hold_len[k] = ln
+                    hold_str[k] = min(rm / r0, 1.2) * min(cm / (c0 + 1e-9), 1.5) * min(ln / beat_s, 4)
+        cap = int(cfg['hold_max'] * len(sel))
+        if (hold_len > 0).sum() > cap:
+            keep = np.argsort(-hold_str)[:cap]
+            mask = np.zeros(len(sel), bool)
+            mask[keep] = True
+            hold_len[~mask] = 0
+        for k in range(len(sel)):
+            for lane in groups[k]:
+                notes.append([round(t[k] * 1000), lane, round(hold_len[k] * 1000), 0])
         # surge phrases: roughly every 22 s, two bars of notes glow
         next_at = 12.0
         bar_s = 4 * beat_s
