@@ -15,7 +15,13 @@ const saveSettings = () => localStorage.setItem('nf.settings', JSON.stringify(se
 const bests = JSON.parse(localStorage.getItem('nf.best') || '{}');
 const saveBests = () => localStorage.setItem('nf.best', JSON.stringify(bests));
 
-audioKey();   // pick up #k=… from Katya's link and remember it
+audioKey();   // pick up ?k=… from Katya's link and remember it
+
+// offline: keep the game itself on the device, and know whether we're the home-screen app
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+const standalone = window.matchMedia('(display-mode: standalone)').matches
+  || window.matchMedia('(display-mode: fullscreen)').matches || navigator.standalone === true;
+document.body.classList.toggle('standalone', standalone);
 
 // ---------- screens ----------
 let current = 'title';
@@ -37,6 +43,7 @@ function toast(msg) {
 
 function applyLang(l) {
   settings.lang = l; saveSettings(); setLang(l);
+  renderOffline();
   $$('.lang-switch button').forEach((b) => b.classList.toggle('on', b.dataset.lang === l));
   if (current === 'select') renderSelect();
   if (current === 'settings') renderSettings();
@@ -158,7 +165,23 @@ function dlLabel(id) {
   if (dlProgress[id] != null) return `${Math.round(dlProgress[id] * 100)}%`;
   return dlFailed[id] ? '⚠' : '☁';
 }
+function renderOffline() {
+  const n = index.length;
+  if (!n) return;
+  const a = index.filter((s) => cached[s.id]).length;
+  const busyNow = Object.keys(dlProgress).length > 0;
+  const partial = Object.values(dlProgress).reduce((x, y) => x + y, 0);
+  const fill = (a + partial) / n;
+  const msg = a === n ? t('savedAll') : busyNow ? t('saving') : t('savedSome');
+  const text = msg.replace(/\{n\}/g, n).replace('{a}', a);
+  $('#oc-text').textContent = text;
+  $('#oc-fill').style.width = `${Math.round(fill * 100)}%`;
+  document.querySelector('.oc-status').classList.toggle('done', a === n);
+  $('#ob-text').textContent = text;
+  $('#offline-bar').classList.toggle('done', a === n);
+}
 function showDl(id) {
+  renderOffline();
   const el = document.querySelector(`.song[data-id="${id}"] .dl`);
   if (el) el.textContent = dlLabel(id);
   if (id === settings.song && current === 'select') {
@@ -337,6 +360,7 @@ $('#btn-clear').addEventListener('click', async () => {
   await clearCache();
   for (const k in cached) cached[k] = false;
   renderSettings();
+  renderOffline();
   toast(t('cleared'));
 });
 
@@ -420,4 +444,4 @@ $('#btn-calib-use').addEventListener('click', () => {
 // ---------- boot ----------
 setLang(settings.lang);
 applyLang(settings.lang);
-loadIndex().then(() => { if (current === 'select') renderSelect(); autoDownload(); }).catch(() => toast('charts?'));
+loadIndex().then(() => { renderOffline(); if (current === 'select') renderSelect(); autoDownload(); }).catch(() => toast('charts?'));

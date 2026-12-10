@@ -44,7 +44,7 @@ button { font-family: inherit; color: inherit; cursor: pointer; }
 @keyframes fadein { from { opacity: 0; transform: scale(1.02); } to { opacity: 1; transform: none; } }
 
 /* title */
-#title { align-items: center; justify-content: center; gap: 4vh; }
+#title { align-items: center; justify-content: center; gap: 3vh; overflow-y: auto; }
 .logo { text-align: center; transform: skewX(-8deg); }
 .logo-main { font-size: min(19vw, 22vh); font-weight: 900; font-style: italic; line-height: 0.9; letter-spacing: -0.02em;
   background: linear-gradient(180deg, #fff 0%, #ffe9a8 28%, #ffb02e 48%, #ff4d2d 70%, #c0106a 100%);
@@ -195,3 +195,34 @@ input[type=range] { width: 100%; height: 44px; accent-color: var(--pink); }
   .rock { font-size: 24px; padding: 12px; }
   .big-btn { font-size: 21px; padding: 12px 22px; }
 }
+
+/* ---------- offline: install card + status ---------- */
+.offline-card { width: min(620px, 92vw); background: linear-gradient(180deg, rgba(20, 60, 90, 0.85), rgba(16, 10, 44, 0.9));
+  border: 2px solid rgba(56, 242, 255, 0.55); border-radius: 18px; padding: 14px 20px 16px;
+  box-shadow: 0 0 30px rgba(56, 242, 255, 0.25); }
+.oc-head { display: flex; align-items: center; gap: 10px; font-size: 24px; font-weight: 900; font-style: italic;
+  text-transform: uppercase; letter-spacing: 0.03em; color: #c8fdff; text-shadow: 0 0 12px var(--cyan); }
+.oc-plane { font-style: normal; font-size: 24px; }
+.oc-steps { list-style: none; margin: 12px 0 4px; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; counter-reset: st; }
+.oc-steps li { counter-increment: st; position: relative; display: flex; flex-direction: column; align-items: center; gap: 8px;
+  text-align: center; font-size: 16px; font-weight: 700; line-height: 1.2; background: rgba(0, 0, 0, 0.28);
+  border-radius: 12px; padding: 14px 8px 12px; }
+.oc-steps li::before { content: counter(st); position: absolute; top: -9px; left: -6px; width: 24px; height: 24px; border-radius: 50%;
+  background: var(--cyan); color: #04202a; font-weight: 900; font-size: 15px; display: flex; align-items: center; justify-content: center; }
+.oc-ic { height: 34px; display: flex; align-items: center; justify-content: center; color: #8fd8ff; }
+.oc-ic img { border-radius: 7px; }
+.oc-installed { margin: 10px 0 2px; font-size: 19px; font-weight: 800; color: #9dffb1; }
+.oc-status { margin-top: 12px; display: flex; flex-direction: column; gap: 6px; font-size: 16px; font-weight: 700; }
+.oc-bar { height: 8px; border-radius: 4px; background: rgba(255, 255, 255, 0.12); overflow: hidden; }
+.oc-bar i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, var(--cyan), #9dffb1); transition: width 0.3s; }
+.oc-status.done { color: #9dffb1; }
+.standalone .install-only { display: none; }
+.standalone-only { display: none; }
+.standalone .standalone-only { display: block; }
+.offline-bar { margin: 0 22px 12px; padding: 9px 16px; border-radius: 12px; display: flex; align-items: center; gap: 10px;
+  font-size: 17px; font-weight: 700; background: rgba(56, 242, 255, 0.12); border: 1px solid rgba(56, 242, 255, 0.4); color: #c8fdff; }
+.offline-bar.done { background: rgba(43, 234, 82, 0.12); border-color: rgba(43, 234, 82, 0.45); color: #b8ffc8; }
+.ob-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--cyan); flex: none; animation: blink 1s infinite alternate; }
+.offline-bar.done .ob-dot { background: #2bea52; animation: none; }
+@keyframes blink { from { opacity: 0.3; } to { opacity: 1; } }
+@media (max-height: 700px) { .logo-main { font-size: min(15vw, 16vh); } .oc-steps li { padding: 10px 6px 8px; font-size: 14px; } }
