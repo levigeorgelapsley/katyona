@@ -1,7 +1,7 @@
 // Offline support: keeps the game (page, code, charts, icons) on the device.
 // Online: always fetch fresh (3 s timeout) and refresh the copy. Offline: serve the copy.
 // Songs are kept separately by the page itself (Cache Storage "nf-audio-v1").
-const CACHE = 'nf-shell-v1';
+const CACHE = 'nf-shell-v2';
 const SHELL = [
   './', 'index.html', 'css/style.css', 'manifest.webmanifest',
   'js/main.js', 'js/game.js', 'js/audio.js', 'js/i18n.js', 'js/config.js',
@@ -9,17 +9,27 @@ const SHELL = [
   'charts/index.json',
 ];
 
-self.addEventListener('install', (e) => {
-  e.waitUntil((async () => {
-    const c = await caches.open(CACHE);
-    await c.addAll(SHELL);
-    // every chart listed in the index
+// Put every game file (and every chart) in the copy, fetching only what's missing unless `all`.
+// Runs at install and again each time the game opens online, so the copy heals itself if another
+// site on this domain deletes our cache.
+async function fillShell(all) {
+  const c = await caches.open(CACHE);
+  let files = SHELL.slice();
+  try {
+    const idx = await (await fetch('charts/index.json', { cache: 'no-store' })).json();
+    files = files.concat(idx.map((s) => `charts/${s.id}.json`));
+  } catch (err) { /* offline: keep what we have */ }
+  for (const f of files) {
+    if (!all && await c.match(f, { ignoreSearch: true })) continue;
     try {
-      const idx = await (await fetch('charts/index.json', { cache: 'no-store' })).json();
-      await c.addAll(idx.map((s) => `charts/${s.id}.json`));
-    } catch (err) { /* charts get cached as they're opened */ }
-    self.skipWaiting();
-  })());
+      const res = await fetch(f, { cache: 'no-store' });
+      if (res.ok) await c.put(f, res);
+    } catch (err) { /* offline */ }
+  }
+}
+
+self.addEventListener('install', (e) => {
+  e.waitUntil(fillShell(true).then(() => self.skipWaiting()));
 });
 
 self.addEventListener('activate', (e) => {
@@ -44,6 +54,7 @@ self.addEventListener('fetch', (e) => {
         new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), 3000)),
       ]);
       if (res.ok) c.put(key, res.clone());
+      if (req.mode === 'navigate') e.waitUntil(fillShell(false));
       return res;
     } catch (err) {
       const hit = await c.match(key, { ignoreSearch: true }) || await c.match(req, { ignoreSearch: true });

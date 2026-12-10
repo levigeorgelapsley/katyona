@@ -1,9 +1,38 @@
-// Song audio: download once (Cache Storage, survives offline), play through an <audio> element
+// Song audio: download once (kept in IndexedDB, survives offline), play through an <audio> element
 // (low memory even for 7-minute songs), and a smoothed song clock for the game.
+// Why IndexedDB and not Cache Storage: the other sites on levigeorgelapsley.github.io share this
+// storage, and their service workers delete every cache they don't own when they update.
 import { AUDIO_REMOTE } from './config.js';
 
-const CACHE = 'nf-audio-v1';
-const keyUrl = (id) => new URL(`nf-audio/${id}.mp3`, location.href).href;
+const LEGACY_CACHE = 'nf-audio-v1';     // where songs lived before; moved over on first read
+const legacyUrl = (id) => new URL(`nf-audio/${id}.mp3`, location.href).href;
+const DB_NAME = 'nf-songs', STORE = 'songs';
+
+let dbp = null;
+function db() {
+  if (!dbp) {
+    dbp = new Promise((resolve, reject) => {
+      const r = indexedDB.open(DB_NAME, 1);
+      r.onupgradeneeded = () => r.result.createObjectStore(STORE);
+      r.onsuccess = () => resolve(r.result);
+      r.onerror = () => reject(r.error);
+    }).catch((e) => { dbp = null; throw e; });
+  }
+  return dbp;
+}
+function tx(mode, fn) {
+  return db().then((d) => new Promise((resolve, reject) => {
+    const t = d.transaction(STORE, mode);
+    const req = fn(t.objectStore(STORE));
+    t.oncomplete = () => resolve(req && req.result);
+    t.onerror = () => reject(t.error);
+    t.onabort = () => reject(t.error);
+  }));
+}
+// stored as ArrayBuffer (older Safari versions were unreliable with Blobs in IndexedDB)
+const idbGet = (id) => tx('readonly', (st) => st.get(id)).catch(() => undefined);
+const idbHas = (id) => tx('readonly', (st) => st.count(id)).then((n) => n > 0).catch(() => false);
+const idbPut = (id, buf) => tx('readwrite', (st) => st.put(buf, id));
 
 export function audioKey() {
   // kept in the URL on purpose: a home-screen web app on iOS starts from that URL with its own storage
@@ -24,36 +53,43 @@ function sources(id) {
 /** True if there's somewhere to download songs from (a copy next to the game, or the key). */
 export function canDownload() { return sources('x').length > 0; }
 
+async function legacy(id) {
+  if (!('caches' in window)) return null;
+  try {
+    const c = await caches.open(LEGACY_CACHE);
+    const hit = await c.match(legacyUrl(id));
+    if (!hit) return null;
+    const buf = await hit.arrayBuffer();
+    await idbPut(id, buf);
+    await c.delete(legacyUrl(id));
+    return buf;
+  } catch (e) { return null; }
+}
+
 export async function isCached(id) {
-  if (!('caches' in window)) return false;
-  const c = await caches.open(CACHE);
-  return !!(await c.match(keyUrl(id)));
+  if (await idbHas(id)) return true;
+  return !!(await legacy(id));
 }
 
 export async function clearCache() {
-  if ('caches' in window) await caches.delete(CACHE);
+  try { await tx('readwrite', (st) => st.clear()); } catch (e) { /* none */ }
+  if ('caches' in window) await caches.delete(LEGACY_CACHE);
 }
 
-/** Blob of the song: from the cache, else downloaded (with progress 0..1) and cached. */
+/** Blob of the song: from the device, else downloaded (with progress 0..1) and kept. */
 export async function getSong(id, onProgress) {
-  if ('caches' in window) {
-    const c = await caches.open(CACHE);
-    const hit = await c.match(keyUrl(id));
-    if (hit) return hit.blob();
-  }
+  const have = (await idbGet(id)) || (await legacy(id));
+  if (have) return new Blob([have], { type: 'audio/mpeg' });
   const srcs = sources(id);
   if (!srcs.length) throw Object.assign(new Error('nolink'), { code: 'nolink' });
   let lastErr;
   for (const url of srcs) {
     try {
       const blob = await download(url, onProgress);
-      if ('caches' in window) {
-        try {
-          const c = await caches.open(CACHE);
-          await c.put(keyUrl(id), new Response(blob, { headers: { 'Content-Type': 'audio/mpeg' } }));
-          if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
-        } catch (e) { /* storage full: still playable this time */ }
-      }
+      try {
+        await idbPut(id, await blob.arrayBuffer());
+        if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+      } catch (e) { /* storage full or private mode: still playable this time */ }
       return blob;
     } catch (e) { lastErr = e; }
   }

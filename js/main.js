@@ -444,4 +444,7 @@ $('#btn-calib-use').addEventListener('click', () => {
 // ---------- boot ----------
 setLang(settings.lang);
 applyLang(settings.lang);
-loadIndex().then(() => { renderOffline(); if (current === 'select') renderSelect(); autoDownload(); }).catch(() => toast('charts?'));
+loadIndex().then(() => {
+  renderOffline(); if (current === 'select') renderSelect(); autoDownload();
+  index.forEach((x) => chart(x.id).catch(() => {}));   // every chart, so it's on the device for offline play
+}).catch(() => toast('charts?'));
