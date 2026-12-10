@@ -33,6 +33,7 @@ SONGS = [
     ('your-love', 'Your Love', 'She Wants Revenge'),
     ('terror', 'Terror', 'KMFDM'),
     ('bait-and-switch', 'Bait And Switch', 'KMFDM'),
+    ('fuck-me', 'Fuck Me', 'PIG, KMFDM'),
     ('destiny', 'Destiny', 'John Talabot, Pional'),
     ('impulsive', 'IMPULSIVE', 'Thekidszn'),
     ('baby-i-need-your-love', 'Baby, I Need Your Love', 'SebaLazi'),

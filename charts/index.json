@@ -78,6 +78,19 @@
   }
  },
  {
+  "id": "fuck-me",
+  "title": "Fuck Me",
+  "artist": "PIG, KMFDM",
+  "duration": 275.0,
+  "bpm": 127.02,
+  "notes": {
+   "easy": 261,
+   "medium": 514,
+   "hard": 860,
+   "expert": 1338
+  }
+ },
+ {
   "id": "destiny",
   "title": "Destiny",
   "artist": "John Talabot, Pional",
