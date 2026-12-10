@@ -25,14 +25,19 @@ FPS = SR / HOP
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 
-# id, title, artist (from the file names; the MP3s carry no tags)
+# id, title, artist (in menu order)
 SONGS = [
     ('my-life-my-rules', 'My Life My Rules', 'BOULEVARD DEPO & 161 & Лауд'),
+    ('forest-clouds', 'Forest Clouds', 'Windhand'),
+    ('angel', 'Angel (Original Mix)', 'Wisdy, Cinta Ramlan'),
+    ('your-love', 'Your Love', 'She Wants Revenge'),
+    ('terror', 'Terror', 'KMFDM'),
     ('bait-and-switch', 'Bait And Switch', 'KMFDM'),
+    ('destiny', 'Destiny', 'John Talabot, Pional'),
+    ('impulsive', 'IMPULSIVE', 'Thekidszn'),
     ('baby-i-need-your-love', 'Baby, I Need Your Love', 'SebaLazi'),
-    ('angel', 'Angel (Original Mix)', ''),
     ('feel-what-you-want', 'Feel What You Want (Slowed Down Extended)', 'Phonique feat. Rebecca'),
-    ('still-love-you', 'still love you (super slowed + reverb)', ''),
+    ('still-love-you', 'still love you (super slowed + reverb)', 'GLM-RST'),
 ]
 
 DIFFS = {

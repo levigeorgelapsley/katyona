@@ -13,6 +13,58 @@
   }
  },
  {
+  "id": "forest-clouds",
+  "title": "Forest Clouds",
+  "artist": "Windhand",
+  "duration": 551.32,
+  "bpm": 144.23,
+  "notes": {
+   "easy": 546,
+   "medium": 1077,
+   "hard": 1795,
+   "expert": 2668
+  }
+ },
+ {
+  "id": "angel",
+  "title": "Angel (Original Mix)",
+  "artist": "Wisdy, Cinta Ramlan",
+  "duration": 454.634,
+  "bpm": 123.0,
+  "notes": {
+   "easy": 451,
+   "medium": 893,
+   "hard": 1479,
+   "expert": 2284
+  }
+ },
+ {
+  "id": "your-love",
+  "title": "Your Love",
+  "artist": "She Wants Revenge",
+  "duration": 215.842,
+  "bpm": 111.98,
+  "notes": {
+   "easy": 212,
+   "medium": 419,
+   "hard": 635,
+   "expert": 756
+  }
+ },
+ {
+  "id": "terror",
+  "title": "Terror",
+  "artist": "KMFDM",
+  "duration": 289.893,
+  "bpm": 94.41,
+  "notes": {
+   "easy": 286,
+   "medium": 565,
+   "hard": 945,
+   "expert": 1465
+  }
+ },
+ {
   "id": "bait-and-switch",
   "title": "Bait And Switch",
   "artist": "KMFDM",
@@ -26,6 +78,32 @@
   }
  },
  {
+  "id": "destiny",
+  "title": "Destiny",
+  "artist": "John Talabot, Pional",
+  "duration": 293.627,
+  "bpm": 111.0,
+  "notes": {
+   "easy": 282,
+   "medium": 560,
+   "hard": 926,
+   "expert": 1431
+  }
+ },
+ {
+  "id": "impulsive",
+  "title": "IMPULSIVE",
+  "artist": "Thekidszn",
+  "duration": 157.919,
+  "bpm": 113.0,
+  "notes": {
+   "easy": 148,
+   "medium": 295,
+   "hard": 493,
+   "expert": 767
+  }
+ },
+ {
   "id": "baby-i-need-your-love",
   "title": "Baby, I Need Your Love",
   "artist": "SebaLazi",
@@ -36,19 +114,6 @@
    "medium": 536,
    "hard": 882,
    "expert": 1116
-  }
- },
- {
-  "id": "angel",
-  "title": "Angel (Original Mix)",
-  "artist": "",
-  "duration": 454.634,
-  "bpm": 123.0,
-  "notes": {
-   "easy": 451,
-   "medium": 893,
-   "hard": 1479,
-   "expert": 2284
   }
  },
  {
@@ -67,7 +132,7 @@
  {
   "id": "still-love-you",
   "title": "still love you (super slowed + reverb)",
-  "artist": "",
+  "artist": "GLM-RST",
   "duration": 160.692,
   "bpm": 103.07,
   "notes": {
