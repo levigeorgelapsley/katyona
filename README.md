@@ -1,13 +1,14 @@
 # Neon Fret
 
 A five-lane note-highway rhythm game for iPad (Safari), English and Russian GUI.
-Plain HTML/CSS/JS, no build step. Hosted on GitHub Pages.
+Plain HTML/CSS/JS, no build step. Live at https://levigeorgelapsley.github.io/katyona/
+(GitHub Pages serves the `gh-pages` branch: publish with `git push origin main main:gh-pages`).
 
 ## Songs
 
 The MP3s are **not** in this repo (they're commercial tracks). A small server on the Pi
 (`pi/neonfret-audio.py`, behind Tailscale Funnel at `/neonfret`) serves them only under a
-secret key, which only exists in the player's link: `https://…/neon-fret/?k=<key>`.
+secret key, which only exists in the player's link: `https://levigeorgelapsley.github.io/katyona/?k=<key>`.
 The game keeps each song on the iPad after the first download (Cache Storage).
 
 ## Charts
