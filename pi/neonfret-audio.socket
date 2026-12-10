@@ -1,0 +1,8 @@
+[Unit]
+Description=Neon Fret song server socket (127.0.0.1:8095, Funnel /neonfret)
+
+[Socket]
+ListenStream=127.0.0.1:8095
+
+[Install]
+WantedBy=sockets.target

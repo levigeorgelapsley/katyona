@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Neon Fret">
+<meta name="theme-color" content="#0b0320">
+<title>Neon Fret</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="img/icon-180.png">
+<link rel="icon" href="img/icon-192.png">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="stage-bg" aria-hidden="true">
+  <div class="beam b1"></div><div class="beam b2"></div><div class="beam b3"></div>
+  <div class="floor"></div>
+</div>
+
+<!-- title -->
+<section id="title" class="screen active">
+  <div class="lang-switch">
+    <button data-lang="en">EN</button><button data-lang="ru">RU</button>
+  </div>
+  <div class="logo">
+    <div class="logo-main">NEON<span>FRET</span></div>
+    <div class="logo-sub" data-t="subtitle"></div>
+  </div>
+  <div class="menu">
+    <button class="big-btn primary" id="btn-play" data-t="play"></button>
+    <button class="big-btn" id="btn-settings" data-t="settings"></button>
+  </div>
+  <p class="tip portrait-only" data-t="landscape"></p>
+  <p class="tip standalone-hide" data-t="homeScreenTip"></p>
+</section>
+
+<!-- song select -->
+<section id="select" class="screen">
+  <header class="bar">
+    <button class="back" data-go="title">‹ <span data-t="back"></span></button>
+    <h2 data-t="chooseSong"></h2>
+    <span class="spacer"></span>
+  </header>
+  <div class="select-body">
+    <ul id="song-list"></ul>
+    <aside id="song-detail">
+      <div class="art" id="d-art"></div>
+      <h3 id="d-title"></h3>
+      <div class="artist" id="d-artist"></div>
+      <div class="meta" id="d-meta"></div>
+      <div class="diffs" id="d-diffs"></div>
+      <div class="best" id="d-best"></div>
+      <button class="big-btn primary rock" id="btn-rock"><span class="label"></span><span class="progress"></span></button>
+      <div class="error" id="d-error"></div>
+    </aside>
+  </div>
+</section>
+
+<!-- settings -->
+<section id="settings" class="screen">
+  <header class="bar">
+    <button class="back" data-go="title">‹ <span data-t="back"></span></button>
+    <h2 data-t="settings"></h2>
+    <span class="spacer"></span>
+  </header>
+  <div class="panel settings-list">
+    <div class="row"><label data-t="language"></label>
+      <div class="seg" id="set-lang"><button data-v="en">English</button><button data-v="ru">Русский</button></div></div>
+    <div class="row"><label data-t="noteSpeed"></label>
+      <div class="seg" id="set-speed"><button data-v="1">1</button><button data-v="2">2</button><button data-v="3">3</button><button data-v="4">4</button><button data-v="5">5</button></div></div>
+    <div class="row col"><div class="row-top"><label data-t="offset"></label><span class="val" id="offset-val"></span></div>
+      <input type="range" id="set-offset" min="-100" max="400" step="5">
+      <div class="row-bottom"><small data-t="offsetHint"></small><button class="small-btn" id="btn-calib" data-t="calibrate"></button></div></div>
+    <div class="row"><label data-t="noFail"></label>
+      <div class="seg" id="set-nofail"><button data-v="0" data-t="off"></button><button data-v="1" data-t="on"></button></div></div>
+    <div class="row"><label data-t="sounds"></label>
+      <div class="seg" id="set-sounds"><button data-v="0" data-t="off"></button><button data-v="1" data-t="on"></button></div></div>
+    <div class="row"><label><span data-t="storage"></span>: <span id="stored"></span></label>
+      <button class="small-btn" id="btn-clear" data-t="clear"></button></div>
+  </div>
+</section>
+
+<!-- calibration -->
+<section id="calib" class="screen">
+  <header class="bar">
+    <button class="back" data-go="settings">‹ <span data-t="back"></span></button>
+    <h2 data-t="calibTitle"></h2>
+    <span class="spacer"></span>
+  </header>
+  <div class="panel calib-panel">
+    <p data-t="calibHelp"></p>
+    <div id="calib-pad"><div id="calib-dots"></div><div id="calib-count"></div></div>
+    <div class="calib-result" id="calib-result"></div>
+    <div class="calib-actions">
+      <button class="big-btn primary" id="btn-calib-start" data-t="calibStart"></button>
+      <button class="big-btn" id="btn-calib-use" data-t="calibUse"></button>
+    </div>
+  </div>
+</section>
+
+<!-- game -->
+<section id="play" class="screen">
+  <canvas id="game"></canvas>
+  <button id="btn-pause" aria-label="Pause">❚❚</button>
+  <div class="overlay" id="pause-menu">
+    <div class="overlay-box">
+      <h2 data-t="paused"></h2>
+      <button class="big-btn primary" id="btn-resume" data-t="resume"></button>
+      <button class="big-btn" id="btn-restart" data-t="restart"></button>
+      <button class="big-btn" id="btn-quit" data-t="quit"></button>
+    </div>
+  </div>
+  <div class="overlay" id="fail-menu">
+    <div class="overlay-box">
+      <h2 class="fail" data-t="songFailed"></h2>
+      <button class="big-btn primary" id="btn-fail-retry" data-t="retry"></button>
+      <button class="big-btn" id="btn-fail-continue" data-t="keepPlaying"></button>
+      <button class="big-btn" id="btn-fail-quit" data-t="quit"></button>
+    </div>
+  </div>
+  <div class="overlay" id="loading"><div class="overlay-box"><h2 data-t="loading"></h2></div></div>
+</section>
+
+<!-- results -->
+<section id="results" class="screen">
+  <div class="panel results-panel">
+    <div class="r-song" id="r-song"></div>
+    <div class="r-stars" id="r-stars"></div>
+    <div class="r-badge" id="r-badge"></div>
+    <div class="r-score"><span data-t="score"></span><strong id="r-score"></strong></div>
+    <div class="r-grid">
+      <div><span data-t="accuracy"></span><strong id="r-acc"></strong></div>
+      <div><span data-t="maxStreak"></span><strong id="r-streak"></strong></div>
+      <div class="c-perfect"><span data-t="perfect"></span><strong id="r-perfect"></strong></div>
+      <div class="c-great"><span data-t="great"></span><strong id="r-great"></strong></div>
+      <div class="c-good"><span data-t="good"></span><strong id="r-good"></strong></div>
+      <div class="c-miss"><span data-t="miss"></span><strong id="r-miss"></strong></div>
+    </div>
+    <div class="r-actions">
+      <button class="big-btn primary" id="btn-again" data-t="retry"></button>
+      <button class="big-btn" id="btn-songs" data-t="songs"></button>
+    </div>
+  </div>
+</section>
+
+<div id="toast"></div>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

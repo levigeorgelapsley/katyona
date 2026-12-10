@@ -1,0 +1,8 @@
+[Unit]
+Description=Neon Fret song server (on demand, exits when idle)
+Requires=neonfret-audio.socket
+
+[Service]
+ExecStart=/usr/bin/python3 -I %h/neonfret/neonfret-audio.py
+MemoryMax=48M
+Nice=5

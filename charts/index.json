@@ -1,0 +1,80 @@
+[
+ {
+  "id": "my-life-my-rules",
+  "title": "My Life My Rules",
+  "artist": "BOULEVARD DEPO & 161 & Лауд",
+  "duration": 220.729,
+  "bpm": 140.0,
+  "notes": {
+   "easy": 218,
+   "medium": 430,
+   "hard": 720,
+   "expert": 1063
+  }
+ },
+ {
+  "id": "bait-and-switch",
+  "title": "Bait And Switch",
+  "artist": "KMFDM",
+  "duration": 358.226,
+  "bpm": 133.0,
+  "notes": {
+   "easy": 341,
+   "medium": 674,
+   "hard": 1122,
+   "expert": 1762
+  }
+ },
+ {
+  "id": "baby-i-need-your-love",
+  "title": "Baby, I Need Your Love",
+  "artist": "SebaLazi",
+  "duration": 281.821,
+  "bpm": 96.0,
+  "notes": {
+   "easy": 271,
+   "medium": 536,
+   "hard": 882,
+   "expert": 1116
+  }
+ },
+ {
+  "id": "angel",
+  "title": "Angel (Original Mix)",
+  "artist": "",
+  "duration": 454.634,
+  "bpm": 123.0,
+  "notes": {
+   "easy": 451,
+   "medium": 893,
+   "hard": 1479,
+   "expert": 2284
+  }
+ },
+ {
+  "id": "feel-what-you-want",
+  "title": "Feel What You Want (Slowed Down Extended)",
+  "artist": "Phonique feat. Rebecca",
+  "duration": 427.201,
+  "bpm": 112.0,
+  "notes": {
+   "easy": 405,
+   "medium": 803,
+   "hard": 1342,
+   "expert": 1827
+  }
+ },
+ {
+  "id": "still-love-you",
+  "title": "still love you (super slowed + reverb)",
+  "artist": "",
+  "duration": 160.692,
+  "bpm": 103.07,
+  "notes": {
+   "easy": 156,
+   "medium": 310,
+   "hard": 513,
+   "expert": 656
+  }
+ }
+]
