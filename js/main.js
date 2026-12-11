@@ -332,8 +332,11 @@ $('#btn-again').addEventListener('click', () => { player.prime(); startGame(play
 $('#btn-songs').addEventListener('click', () => show('select'));
 
 // ---------- title ----------
-$('#btn-play').addEventListener('click', () => show('select'));
+$('#btn-play').addEventListener('click', () => show(localStorage.getItem('nf.helpSeen') ? 'select' : 'help'));
 $('#btn-settings').addEventListener('click', () => show('settings'));
+// how to play: from the title, and once automatically before the first song list
+$('#btn-help').addEventListener('click', () => show('help'));
+$('#btn-help-go').addEventListener('click', () => { localStorage.setItem('nf.helpSeen', '1'); show('select'); });
 
 // ---------- settings ----------
 function seg(id, value, onPick) {
