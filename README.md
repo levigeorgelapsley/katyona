@@ -7,8 +7,9 @@ Plain HTML/CSS/JS, no build step. Live at https://levigeorgelapsley.github.io/ka
 ## Songs
 
 The MP3s are **not** in this repo (they're commercial tracks). A small server on the Pi
-(`pi/neonfret-audio.py`, behind Tailscale Funnel at `/neonfret`) serves them only under a
-secret key, which only exists in the player's link: `https://levigeorgelapsley.github.io/katyona/?k=<key>`.
+(`pi/neonfret-audio.py`, behind Tailscale Funnel at `/neonfret`) serves them, with no key
+(the first links had `?k=<key>`; they still work). Keeping them off GitHub avoids a copyright
+takedown of the repo and site.
 All songs download automatically the first time the game opens with the link and are kept
 on the iPad in IndexedDB; `sw.js` keeps the game itself (page, code, charts) for offline play
 and refills it on each online open. Not Cache Storage for songs: Qiz2 and dezzie share this

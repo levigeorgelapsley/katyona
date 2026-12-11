@@ -2,10 +2,10 @@
 """Neon Fret song server: serves the MP3s to the GitHub Pages game, nothing else.
 
 Socket-activated by systemd (user unit, 127.0.0.1:8095), behind Tailscale Funnel at /neonfret.
-Only GET/HEAD of /<key>/<song>.mp3 with the right key; CORS only for the game's origins.
-Exits after IDLE seconds without requests. Key: ~/neonfret/key (hex, chmod 600).
+Only GET/HEAD of /<song>.mp3 (open: Levi chose no key, 2026-12-11). The old /<key>/<song>.mp3
+form from the first links still works, whatever the key. CORS only for the game's origins.
+Exits after IDLE seconds without requests.
 """
-import hmac
 import os
 import re
 import socket
@@ -18,9 +18,7 @@ ROOT = os.path.expanduser('~/neonfret')
 AUDIO = os.path.join(ROOT, 'audio')
 ORIGINS = {'https://levigeorgelapsley.github.io', 'http://localhost:8130', 'http://127.0.0.1:8130'}
 IDLE = 600
-PATH = re.compile(r'^(?:/neonfret)?/([0-9a-f]{16,64})/([a-z0-9-]{1,64})\.mp3$')
-with open(os.path.join(ROOT, 'key')) as f:
-    KEY = f.read().strip()
+PATH = re.compile(r'^(?:/neonfret)?/(?:[0-9a-f]{16,64}/)?([a-z0-9-]{1,64})\.mp3$')
 last = time.time()
 active = 0
 lock = threading.Lock()
@@ -66,9 +64,9 @@ class H(BaseHTTPRequestHandler):
             last = time.time()
         try:
             m = PATH.match(self.path.split('?')[0])
-            if not m or not hmac.compare_digest(m.group(1), KEY):
+            if not m:
                 return self.fail(404)
-            fn = os.path.join(AUDIO, m.group(2) + '.mp3')
+            fn = os.path.join(AUDIO, m.group(1) + '.mp3')
             if not os.path.isfile(fn):
                 return self.fail(404)
             size = os.path.getsize(fn)

@@ -1,5 +1,5 @@
 import { t, setLang, getLang } from './i18n.js';
-import { Player, getSong, isCached, clearCache, unlockAudio, audioKey, canDownload } from './audio.js';
+import { Player, getSong, isCached, clearCache, unlockAudio, canDownload } from './audio.js';
 import { Game } from './game.js';
 
 const $ = (s) => document.querySelector(s);
@@ -15,7 +15,6 @@ const saveSettings = () => localStorage.setItem('nf.settings', JSON.stringify(se
 const bests = JSON.parse(localStorage.getItem('nf.best') || '{}');
 const saveBests = () => localStorage.setItem('nf.best', JSON.stringify(bests));
 
-audioKey();   // pick up ?k=… from Katya's link and remember it
 
 // offline: keep the game itself on the device, and know whether we're the home-screen app
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});

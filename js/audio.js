@@ -34,23 +34,15 @@ const idbGet = (id) => tx('readonly', (st) => st.get(id)).catch(() => undefined)
 const idbHas = (id) => tx('readonly', (st) => st.count(id)).then((n) => n > 0).catch(() => false);
 const idbPut = (id, buf) => tx('readwrite', (st) => st.put(buf, id));
 
-export function audioKey() {
-  // kept in the URL on purpose: a home-screen web app on iOS starts from that URL with its own storage
-  const m = (location.search + location.hash).match(/k=([0-9a-f]{16,64})/i);
-  if (m) localStorage.setItem('nf.key', m[1].toLowerCase());
-  return localStorage.getItem('nf.key') || '';
-}
-
 function sources(id) {
   const list = [];
   // a copy served next to the game (laptop preview or the Pi itself)
   if (!location.hostname.endsWith('github.io')) list.push(`audio/${id}.mp3`);
-  const k = audioKey();
-  if (k) list.push(`${AUDIO_REMOTE}${k}/${id}.mp3`);
+  list.push(`${AUDIO_REMOTE}${id}.mp3`);   // the Pi (open, no key needed)
   return list;
 }
 
-/** True if there's somewhere to download songs from (a copy next to the game, or the key). */
+/** True if there's somewhere to download songs from (always, now that the Pi needs no key). */
 export function canDownload() { return sources('x').length > 0; }
 
 async function legacy(id) {
