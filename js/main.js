@@ -22,6 +22,11 @@ if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catc
 const standalone = window.matchMedia('(display-mode: standalone)').matches
   || window.matchMedia('(display-mode: fullscreen)').matches || navigator.standalone === true;
 document.body.classList.toggle('standalone', standalone);
+// install steps: Share → Add to Home Screen on iPhone/iPad (iPadOS reports itself as a Mac with touch),
+// the browser menu → Install app everywhere else
+const apple = /iPad|iPhone|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+document.body.classList.toggle('apple', apple);
+if (!apple) { $('#oc-step1').dataset.t = 'step1o'; $('#oc-step2').dataset.t = 'step2o'; }
 
 // ---------- screens ----------
 let current = 'title';
