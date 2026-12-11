@@ -197,11 +197,42 @@ input[type=range] { width: 100%; height: 44px; accent-color: var(--pink); }
   opacity: 0; transition: opacity 0.25s, transform 0.25s; pointer-events: none; max-width: 90vw; text-align: center; }
 #toast.show { opacity: 1; transform: translateX(-50%); }
 
+/* phones (portrait, or landscape with little height): compact header, bar, rows and detail panel */
+@media (orientation: portrait), (max-height: 560px) {
+  #select .bar { padding: 8px 12px 6px; gap: 6px; }
+  #select .bar h2 { font-size: 24px; white-space: nowrap; }
+  #select .back { min-width: 70px; font-size: 18px; padding: 6px 2px; }
+  #select .spacer { min-width: 70px; }
+  .offline-bar { margin: 0 12px 8px; padding: 6px 12px; font-size: 14px; }
+  .offline-bar.done { display: none; }
+  .select-body { gap: 12px; padding: 0 12px 12px; }
+  #song-list { padding: 4px 14px 10px 8px; gap: 8px; }
+  .song { gap: 10px; padding: 8px 12px; }
+  .song.sel { transform: skewX(-8deg) translateX(6px); }
+  .song .mini-art { width: 42px; height: 42px; border-radius: 7px; }
+  .song .t { font-size: 18px; }
+  .song .a { font-size: 14px; }
+  .song .st { font-size: 13px; letter-spacing: 0; }
+  .song .dl { font-size: 14px; width: 34px; }
+  #song-detail { padding: 12px 14px; gap: 6px; border-radius: 16px; }
+  #song-detail .art { display: none; }
+  #song-detail h3 { margin: 0; font-size: 21px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex: none; }
+  #song-detail .artist { font-size: 15px; margin-top: -2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex: none; }
+  #song-detail .meta { font-size: 14px; }
+  .diffs { gap: 6px; margin-top: 2px; }
+  .diff { padding: 7px 2px 6px; font-size: 14px; min-width: 0; }
+  .diff small { font-size: 11px; margin-top: 2px; }
+  .diff .dots i { width: 6px; height: 6px; }
+  .best { font-size: 14px; min-height: 0; }
+  .rock { margin-top: auto; font-size: 24px; padding: 11px; flex: none; }
+}
 @media (orientation: portrait) {
   .select-body { flex-direction: column; }
   #song-detail { max-width: none; min-width: 0; flex: none; }
-  #song-detail .art { display: none; }
   #song-list { flex: 1; }
+}
+@media (max-height: 560px) and (orientation: landscape) {
+  #song-detail { min-width: 280px; max-width: 380px; }
 }
 @media (max-height: 560px) {
   .bar h2 { font-size: 26px; }

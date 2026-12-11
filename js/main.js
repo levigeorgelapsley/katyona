@@ -32,7 +32,7 @@ let current = 'title';
 function show(id) {
   $$('.screen').forEach((s) => s.classList.toggle('active', s.id === id));
   current = id;
-  if (id === 'select') renderSelect();
+  if (id === 'select') { renderSelect(); requestAnimationFrame(scrollToSel); }
   if (id === 'settings') renderSettings();
 }
 $$('[data-go]').forEach((b) => b.addEventListener('click', () => show(b.dataset.go)));
@@ -96,6 +96,15 @@ function art(el, id, title) {
 }
 const fmtTime = (s) => `${Math.floor(s / 60)}:${String(Math.round(s % 60)).padStart(2, '0')}`;
 const starStr = (n) => '★'.repeat(n) + '☆'.repeat(5 - n);
+
+// keep the chosen song visible in the list (it may be far down on a phone)
+function scrollToSel() {
+  const ul = $('#song-list'), li = ul.querySelector('.song.sel');
+  if (!li) return;
+  const top = li.offsetTop - ul.offsetTop, bottom = top + li.offsetHeight;
+  if (top < ul.scrollTop) ul.scrollTop = top - 8;
+  else if (bottom > ul.scrollTop + ul.clientHeight) ul.scrollTop = bottom - ul.clientHeight + 12;
+}
 
 function renderSelect() {
   const ul = $('#song-list');
